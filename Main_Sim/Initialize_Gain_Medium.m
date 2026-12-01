@@ -1,6 +1,6 @@
 function [gain_medium] = Initialize_Gain_Medium(sim, mirror)
 
-    g0 = 3;
+    g0 = 3; % small-signal gain, dimensionless, already integrated over hypothetical length of crystal
     I_sat = 10^8; % gain medium saturation intensity, [W/m^2]
     R = mirror(1).D/2;
     sigma_R = 1; % sigma / R

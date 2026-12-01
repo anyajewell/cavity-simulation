@@ -40,6 +40,8 @@ function [laser, outputs, gain_medium] = Propagate_n_RTs(consts, sim, laser, fra
 
         end % One RT complete
         
+        a % marker
+
         P_RT_end = 0.5*consts.c*consts.eps0*sum(abs(laser.Gau(:)).^2) * sim.dx * sim.dy; % power at start of RT
 
         % Calculate and store RT loss
@@ -47,7 +49,7 @@ function [laser, outputs, gain_medium] = Propagate_n_RTs(consts, sim, laser, fra
             loss_a = 1 - (1-outputs.loss2(end))*(1-outputs.loss1(end)); % round-trip loss
             outputs.loss_frac(a) = loss_a;
             G_RT_a = P_RT_end / P_RT_start;
-            outputs.G_RT_a = G_RT_a; % round-trip power multiplication, if = 1, gain compensates for losses
+            outputs.G_RT(a) = G_RT_a; % round-trip power multiplication, if = 1, gain compensates for losses
         end
 
         % Calculate and store RT circulating power

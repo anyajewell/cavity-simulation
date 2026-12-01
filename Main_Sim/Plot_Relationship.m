@@ -1,15 +1,6 @@
 function fig = Plot_Relationship(var1, var2)
 
-    % Linear fit to measured data
-    p = polyfit(var1, var2, 1);
-
-    % Extrapolate to 5.5 A
-    I_ext = linspace(max(var1), 5.5, 100);
-    P_ext = polyval(p, I_ext);
-
-    % Plot
-    fig = figure;
-    hold on;
+    var
 
     % Measured data
     plot(var1, var2, 'b-', 'LineWidth', 1.5);

@@ -1,0 +1,1 @@
+Re-ran some of these cases with larger domains because the greater rotation rates were causing interaction with the boundaries --> lots of reflections. This data is cleaner (minimal domain reflections), as seen in the clean converged mode profiles.

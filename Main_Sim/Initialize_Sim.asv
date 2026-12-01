@@ -2,11 +2,11 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     
     % Settings/Toggles
     track_centers = true;
-    gain_switch = false; % gain medium present or not
+    gain_switch = true; % gain medium present or not
     outputs_switch = true;
     video_switch = false;
     videoplot_frequency = 'every mirror'; % 'every step', 'every mirror', or 'never/none'
-    finish_line = 'convergence'; % 'convergence' or 'RTs'
+    finish_line = 'RTs'; % 'convergence' or 'RTs'
     absorbing_mask = true;
     resize_grid = false;
     convergence_def = 'general'; % 'TEM00' or 'general'
@@ -29,7 +29,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     sim.Lx = Lx; sim.N = N; sim.dx = dx;
     
     % Interlink frame settings
-    Omega = Omega; % rotational velocity, [rad/sec]
+    %Omega = 0.001; % rotational velocity, [rad/sec]
     accel = 0; % transverse acceleration, [m/s^2]
     v0 = 0; % starting transverse velocity, [m/s]
     frame.Omega = Omega; frame.accel = accel; frame.v0 = v0;
@@ -46,9 +46,9 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     t0 = 0; t(1) = t0;
     dt = abs(dz/c); % time step, [s]
     tmax = dt*Nz; % max time, [s]
-    z = linspace(Z0, L, Nz); % evaluatory locations within cavity
+    z = linspace(Z0, L/2, Nz); % evaluatory locations within cavity
     sim.Z0 = Z0; sim.L = L; sim.Nz = Nz; sim.dz = dz; sim.t0 = t0; sim.t = t; sim.dt = dt; sim.tmax = tmax; sim.z = z; sim.tau = tau;
-    RTs = 1; % number of round trips to take, user set (represents a max if finish_line 'convergence' is on)
+    RTs = 8000; % number of round trips to take, user set (represents a max if finish_line 'convergence' is on)
     %RTs = Set_Max_RTs(sim, consts, sampling_time); % to be used with PCAC
     sim.RTs = RTs;
     
@@ -74,10 +74,14 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     laser.Ld = Ld; laser.w0 = w0; laser.k0 = k0; laser.zr = zr; laser.wz = wz; laser.theta_D = theta_D; laser.N_F = N_F; laser.pos = Z0;
 
     % Set up video
-    videoname = sprintf('Omega=%.3f_accel=%.2e_L=%.0f_D=%.2f_RTs=%.0f.mp4', Omega, accel, L, D1, RTs);
-    if toggles.outputs_switch == true
-        [saveFolder, v] = Set_Up_Video(videoname);
-        outputs.saveFolder = saveFolder; outputs.v = v;
+    if video_switch == true
+        videoname = sprintf('Omega=%.3f_accel=%.2e_L=%.0f_D=%.2f_RTs=%.0f.mp4', Omega, accel, L, D1, RTs);
+        if toggles.outputs_switch == true
+            [saveFolder, v] = Set_Up_Video(videoname);
+            outputs.saveFolder = saveFolder; outputs.v = v;
+        else
+            outputs = struct();
+        end
     else
         outputs = struct();
     end
@@ -89,7 +93,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     if strcmp(initial_profile, 'general') % initialize general gaussian beam
         Gau_ini = (1/(w0*pi*0.5))*exp(-(X.^2+Y.^2)./(w0^2));
     else
-        Gau_ini = load("C:\Users\jewellan\Documents\GitHub\cavity-simulation\Cavity_Modes\150km_gain.mat").outputs.Gau_LHS;
+        Gau_ini = load("C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Gain_Study\sigma_R=1\Omega=0.000\workspace.mat").outputs.Gau_LHS;
     end
 
     P_ref = []; % to store reference power for round-trip loss calculation at RHS
@@ -97,14 +101,21 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     Gau_ini = Normalize_Laser_Field_To_Power(Gau_ini, Pseed, sim.dx, sim.dx, consts.c, consts.eps0); % scale profile to laser power
     t0 = 0;
     t = linspace(t0,tmax,Nz); % timesteps
+
+    % Launch angle
+    theta_x = frame.Omega * sim.L / consts.c; % launch angle [rad]
+    kx_launch = sim.k0 * sin(theta_x); % transverse wave number [rad/m]
+    laser.Gau = Gau .* exp(1i * kx_launch .* sim.X);
+
     Gau = Gau_ini;
     centerx(1) = trapz(trapz(X.*abs(Gau).^2))/trapz(trapz(abs(Gau).^2));
     centery(1) = trapz(trapz(Y.*abs(Gau).^2))/trapz(trapz(abs(Gau).^2));
-    loss1 = []; loss2 = []; R1 = []; R2 = []; gain = []; Imax = []; zs = []; loss_frac = [];
+    loss1 = []; loss2 = []; R1 = []; R2 = []; gain = []; Imax = []; zs = []; loss_frac = []; G_RT = [];
     laser.Gau_ini = Gau_ini; laser.Gau = Gau; laser.P_ref = P_ref;
     if toggles.outputs_switch == true
         outputs.centerx = centerx; outputs.centery = centery; outputs.loss_frac = loss_frac;
         outputs.loss1 = loss1; outputs.loss2 = loss2; outputs.R1 = R1; outputs.R2 = R2; outputs.gain = gain; outputs.Imax = Imax; outputs.zs = zs;
+        outputs.G_RT = G_RT;
     end
      
     % Mirror masks: reflecting lens phase screens and clipping masks
