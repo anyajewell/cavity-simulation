@@ -43,7 +43,7 @@ function [laser, outputs] = Prop(consts, sim, laser, frame, outputs, toggles, dz
     end
 
     if toggles.outputs_switch == true
-        outputs.zs(end+1) = laser.pos;
+        outputs.zs(end+1) = z2;
     end
 
 end

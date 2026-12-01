@@ -14,7 +14,7 @@ path = "C:\Users\Anya Jewell\Documents\GitHub\cavity-simulation\Cavity_Modes"; f
 
 %% Propagation by # of RTs
 
-[consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = Initialize_Sim(1, 0.05); % initialize
+[consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = Initialize_Sim(1, 0.001); % initialize
 %%
 if laser.pos ~= mirror(1).loc && laser.pos ~= mirror(2).loc % wavefront is starting within the cavity
     if sim.dz > 0 % wavefront moving right
@@ -25,6 +25,42 @@ if laser.pos ~= mirror(1).loc && laser.pos ~= mirror(2).loc % wavefront is start
     [laser, outputs, gain_medium] = Propagate_n_RTs(consts, sim, laser, frame, mirror, outputs, toggles, gain_medium); % now propagate # of desired RTs
 else % laser is starting at one end of the cavity
     [laser, outputs, gain_medium] = Propagate_n_RTs(consts, sim, laser, frame, mirror, outputs, toggles, gain_medium);
+end
+%
+% Export circulating power and round-trip loss after the run.
+saveFolder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Launch_Angle\Omega=0.001\LaunchAngle=OmegaL_2c";
+outputs.saveFolder = saveFolder;
+
+Save_Workspace(consts, sim, laser, frame, mirror, outputs, gain_medium, toggles)
+
+assert(isfield(outputs, 'P_circ') && ~isempty(outputs.P_circ), ...
+    'outputs.P_circ is missing or empty.');
+assert(isfield(outputs, 'loss_frac') && ~isempty(outputs.loss_frac), ...
+    'outputs.loss_frac is missing or empty.');
+
+if ~isfolder(saveFolder)
+    mkdir(saveFolder);
+end
+
+filePrefix = string(sprintf('Omega%.3f', frame.Omega));
+
+series = {outputs.P_circ, outputs.loss_frac};
+yLabels = ["Circulating power [W]", "Loss fraction"];
+suffixes = ["_circulating_power.png", "_loss_fraction.png"];
+
+for iPlot = 1:numel(series)
+    values = series{iPlot}(:);
+    roundTrips = 1:numel(values);
+
+    fig = figure('Color', 'w');
+    ax = axes('Parent', fig);
+    plot(ax, roundTrips, values, 'b', 'LineWidth', 1.5);
+    xlabel(ax, 'Round-trip number');
+    ylabel(ax, yLabels(iPlot));
+    xlim(ax, [0 numel(values)]);
+
+    exportgraphics(fig, fullfile(saveFolder, filePrefix + suffixes(iPlot)), ...
+        'Resolution', 300);
 end
 
 %% Post-Processing

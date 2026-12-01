@@ -23,8 +23,8 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     consts.c = c; consts.eps0 = eps0;
     
     % Grid
-    Lx = 8; % Length of square transverse domain (one side), [m]
-    N = 1024; % sampling number
+    Lx = 4; % Length of square transverse domain (one side), [m]
+    N = 512; % sampling number
     dx = Lx/N; % step size 
     sim.Lx = Lx; sim.N = N; sim.dx = dx;
     
@@ -40,7 +40,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     %D1 = 1;
     %L = (D1/2)^2 / (N_F*Ld); % calculate cavity length from Fresnel number
     Z0 = -L/2; % starting location, arbitrary, anywhere within the cavity [m]
-    Nz = 10; % number of steps in one pass across the cavity (1/2 a round trip)
+    Nz = 100; % number of steps in one pass across the cavity (1/2 a round trip)
     dz = L/Nz; % step size, sign determines initial direction [m]
     tau = 2*L/c; % round-trip time, [s]
     t0 = 0; t(1) = t0;
@@ -48,7 +48,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     tmax = dt*Nz; % max time, [s]
     z = linspace(Z0, L/2, Nz); % evaluatory locations within cavity
     sim.Z0 = Z0; sim.L = L; sim.Nz = Nz; sim.dz = dz; sim.t0 = t0; sim.t = t; sim.dt = dt; sim.tmax = tmax; sim.z = z; sim.tau = tau;
-    RTs = 1000; % number of round trips to take, user set (represents a max if finish_line 'convergence' is on)
+    RTs = 2000; % number of round trips to take, user set (represents a max if finish_line 'convergence' is on)
     %RTs = Set_Max_RTs(sim, consts, sampling_time); % to be used with PCAC
     sim.RTs = RTs;
     
@@ -103,9 +103,10 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     t = linspace(t0,tmax,Nz); % timesteps
 
     % Launch angle
-    theta_x = frame.Omega * sim.L / consts.c; % launch angle [rad]
+    theta_x = frame.Omega * sim.L / (2*consts.c); % launch angle [rad]
     kx_launch = laser.k0 * sin(theta_x); % transverse wave number [rad/m]
-    Gau_ini = Gau_ini .* exp(-1i * kx_launch .* sim.X);
+    %kx_launch = 0.45*2.9526;
+    Gau_ini = Gau_ini .* exp(1i * kx_launch .* sim.X);
 
     Gau = Gau_ini;
     centerx(1) = trapz(trapz(X.*abs(Gau).^2))/trapz(trapz(abs(Gau).^2));
@@ -115,7 +116,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     if toggles.outputs_switch == true
         outputs.centerx = centerx; outputs.centery = centery; outputs.loss_frac = loss_frac;
         outputs.loss1 = loss1; outputs.loss2 = loss2; outputs.R1 = R1; outputs.R2 = R2; outputs.gain = gain; outputs.Imax = Imax; outputs.zs = zs;
-        outputs.G_RT = G_RT;
+        outputs.G_RT = G_RT; outputs.centerx_RHSmirror = [];
     end
      
     % Mirror masks: reflecting lens phase screens and clipping masks
