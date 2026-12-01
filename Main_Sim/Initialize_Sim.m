@@ -2,11 +2,11 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     
     % Settings/Toggles
     track_centers = true;
-    gain_switch = true; % gain medium present or not
+    gain_switch = false; % gain medium present or not
     outputs_switch = true;
     video_switch = false;
     videoplot_frequency = 'every mirror'; % 'every step', 'every mirror', or 'never/none'
-    finish_line = 'RTs'; % 'convergence' or 'RTs'
+    finish_line = 'convergence'; % 'convergence' or 'RTs'
     absorbing_mask = true;
     resize_grid = false;
     convergence_def = 'general'; % 'TEM00' or 'general'
@@ -48,7 +48,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     tmax = dt*Nz; % max time, [s]
     z = linspace(Z0, L/2, Nz); % evaluatory locations within cavity
     sim.Z0 = Z0; sim.L = L; sim.Nz = Nz; sim.dz = dz; sim.t0 = t0; sim.t = t; sim.dt = dt; sim.tmax = tmax; sim.z = z; sim.tau = tau;
-    RTs = 8000; % number of round trips to take, user set (represents a max if finish_line 'convergence' is on)
+    RTs = 1000; % number of round trips to take, user set (represents a max if finish_line 'convergence' is on)
     %RTs = Set_Max_RTs(sim, consts, sampling_time); % to be used with PCAC
     sim.RTs = RTs;
     
@@ -103,9 +103,9 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     t = linspace(t0,tmax,Nz); % timesteps
 
     % Launch angle
-    % theta_x = frame.Omega * sim.L / consts.c; % launch angle [rad]
-    % kx_launch = laser.k0 * sin(theta_x); % transverse wave number [rad/m]
-    % Gau_ini = Gau_ini .* exp(-1i * kx_launch .* sim.X);
+    theta_x = frame.Omega * sim.L / consts.c; % launch angle [rad]
+    kx_launch = laser.k0 * sin(theta_x); % transverse wave number [rad/m]
+    Gau_ini = Gau_ini .* exp(-1i * kx_launch .* sim.X);
 
     Gau = Gau_ini;
     centerx(1) = trapz(trapz(X.*abs(Gau).^2))/trapz(trapz(abs(Gau).^2));
