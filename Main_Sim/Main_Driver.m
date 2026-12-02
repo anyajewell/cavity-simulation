@@ -14,8 +14,9 @@ path = "C:\Users\Anya Jewell\Documents\GitHub\cavity-simulation\Cavity_Modes"; f
 
 %% Propagation by # of RTs
 
-[consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = Initialize_Sim(1, 0.001); % initialize
+[consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = Initialize_Sim(1, 0.04); % initialize
 %%
+
 if laser.pos ~= mirror(1).loc && laser.pos ~= mirror(2).loc % wavefront is starting within the cavity
     if sim.dz > 0 % wavefront moving right
         [laser, outputs, sim, gain_medium] = R(consts, sim, laser, frame, mirror, outputs, toggles, gain_medium, 0);
@@ -26,7 +27,11 @@ if laser.pos ~= mirror(1).loc && laser.pos ~= mirror(2).loc % wavefront is start
 else % laser is starting at one end of the cavity
     [laser, outputs, gain_medium] = Propagate_n_RTs(consts, sim, laser, frame, mirror, outputs, toggles, gain_medium);
 end
-%
+
+outputs.saveFolder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Gain_Study\sigma_R=1\Omega=0.04";
+Save_Workspace(consts, sim, laser, frame, mirror, outputs, gain_medium, toggles)
+
+%%
 % Export circulating power and round-trip loss after the run.
 saveFolder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Launch_Angle\Omega=0.001\LaunchAngle=OmegaL_2c";
 outputs.saveFolder = saveFolder;

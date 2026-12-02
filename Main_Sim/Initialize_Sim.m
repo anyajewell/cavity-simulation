@@ -2,9 +2,9 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     
     % Settings/Toggles
     track_centers = true;
-    gain_switch = false; % gain medium present or not
+    gain_switch = true; % gain medium present or not
     outputs_switch = true;
-    video_switch = false;
+    video_switch = true;
     videoplot_frequency = 'every mirror'; % 'every step', 'every mirror', or 'never/none'
     finish_line = 'convergence'; % 'convergence' or 'RTs'
     absorbing_mask = true;
@@ -40,7 +40,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     %D1 = 1;
     %L = (D1/2)^2 / (N_F*Ld); % calculate cavity length from Fresnel number
     Z0 = -L/2; % starting location, arbitrary, anywhere within the cavity [m]
-    Nz = 100; % number of steps in one pass across the cavity (1/2 a round trip)
+    Nz = 10; % number of steps in one pass across the cavity (1/2 a round trip)
     dz = L/Nz; % step size, sign determines initial direction [m]
     tau = 2*L/c; % round-trip time, [s]
     t0 = 0; t(1) = t0;
@@ -48,7 +48,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     tmax = dt*Nz; % max time, [s]
     z = linspace(Z0, L/2, Nz); % evaluatory locations within cavity
     sim.Z0 = Z0; sim.L = L; sim.Nz = Nz; sim.dz = dz; sim.t0 = t0; sim.t = t; sim.dt = dt; sim.tmax = tmax; sim.z = z; sim.tau = tau;
-    RTs = 2000; % number of round trips to take, user set (represents a max if finish_line 'convergence' is on)
+    RTs = 1000; % number of round trips to take, user set (represents a max if finish_line 'convergence' is on)
     %RTs = Set_Max_RTs(sim, consts, sampling_time); % to be used with PCAC
     sim.RTs = RTs;
     
@@ -93,7 +93,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     if strcmp(initial_profile, 'general') % initialize general gaussian beam
         Gau_ini = (1/(w0*pi*0.5))*exp(-(X.^2+Y.^2)./(w0^2));
     else
-        Gau_ini = load("C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Gain_Study\sigma_R=1\Omega=0.000\workspace.mat").outputs.Gau_LHS;
+        Gau_ini = load("C:\Users\jewellan\Documents\GitHub\cavity-simulation\Cavity_Modes\150km_gain.mat").outputs.Gau_LHS;
     end
 
     P_ref = []; % to store reference power for round-trip loss calculation at RHS
@@ -101,22 +101,14 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     Gau_ini = Normalize_Laser_Field_To_Power(Gau_ini, Pseed, sim.dx, sim.dx, consts.c, consts.eps0); % scale profile to laser power
     t0 = 0;
     t = linspace(t0,tmax,Nz); % timesteps
-
-    % Launch angle
-    theta_x = frame.Omega * sim.L / (2*consts.c); % launch angle [rad]
-    kx_launch = laser.k0 * sin(theta_x); % transverse wave number [rad/m]
-    %kx_launch = 0.45*2.9526;
-    Gau_ini = Gau_ini .* exp(1i * kx_launch .* sim.X);
-
     Gau = Gau_ini;
     centerx(1) = trapz(trapz(X.*abs(Gau).^2))/trapz(trapz(abs(Gau).^2));
-    centery(1) = trapz(trapz(Y.*abs(Gau).^2))/trapz(trapz(abs(Gau).^2));
-    loss1 = []; loss2 = []; R1 = []; R2 = []; gain = []; Imax = []; zs = []; loss_frac = []; G_RT = [];
+    centery(1) = trapz(trapz(Y.*abs(Gau).^2))/trapz(trapz(abs(Gau).^2)); 
+    loss1 = []; loss2 = []; R1 = []; R2 = []; gain = []; Imax = []; zs = []; loss_frac = []; gain_function = zeros(512,512,Nz);
     laser.Gau_ini = Gau_ini; laser.Gau = Gau; laser.P_ref = P_ref;
     if toggles.outputs_switch == true
-        outputs.centerx = centerx; outputs.centery = centery; outputs.loss_frac = loss_frac;
+        outputs.centerx = centerx; outputs.centery = centery; outputs.loss_frac = loss_frac; outputs.gain_function = gain_function;
         outputs.loss1 = loss1; outputs.loss2 = loss2; outputs.R1 = R1; outputs.R2 = R2; outputs.gain = gain; outputs.Imax = Imax; outputs.zs = zs;
-        outputs.G_RT = G_RT; outputs.centerx_RHSmirror = [];
     end
      
     % Mirror masks: reflecting lens phase screens and clipping masks
