@@ -103,7 +103,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     t = linspace(t0,tmax,Nz); % timesteps
 
     % Launch angle
-    theta_x = frame.Omega * sim.L / (2*consts.c); % launch angle [rad]
+    theta_x = frame.Omega * sim.L / (consts.c); % launch angle [rad]
     kx_launch = laser.k0 * sin(theta_x); % transverse wave number [rad/m]
     %kx_launch = 0.45*2.9526;
     Gau_ini = Gau_ini .* exp(1i * kx_launch .* sim.X);

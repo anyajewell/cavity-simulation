@@ -25,7 +25,7 @@ function [laser, outputs, sim, gain_medium] = R(consts, sim, laser, frame, mirro
     end
 
     RP_before = sim.dx^2*sum(abs(laser.Gau).^2,'all'); % power before mirror 1
-    outputs.centerx_RHSmirror = trapz(trapz(sim.X.*abs(laser.Gau).^2))/trapz(trapz(abs(laser.Gau).^2)); % center x at mirror before clipping
+    outputs.centerx_RHSmirror(end+1) = trapz(trapz(sim.X.*abs(laser.Gau).^2))/trapz(trapz(abs(laser.Gau).^2)); % center x at mirror before clipping
 
     % Set up tilt mask
     theta_x1 = mirror(1).dtheta_x; theta_y1 = mirror(1).dtheta_y; % query misalignment
