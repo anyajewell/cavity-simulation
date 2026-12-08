@@ -1,4 +1,4 @@
-root = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Gain_Study\sigma_R=1\Omega=0.04";
+root = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Launch_Angle\Omega=0.02\LaunchAngle=OmegaL_c\";
 
 cases = dir(fullfile(root, "**", "workspace.mat"));
 assert(~isempty(cases), "No workspace.mat files found under %s", root);

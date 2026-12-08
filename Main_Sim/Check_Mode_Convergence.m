@@ -3,7 +3,7 @@ function [converged, state] = Check_Mode_Convergence(E_prev, E_curr, loss_prev, 
     eps_rho = 1e-4; % overlap tolerance
     eps_lambda = 1e-4; % eigenvalue tolerance
     eps_loss = 1e-5; % loss tolerance
-    N_consec = 3; % required consecutive passes
+    N_consec = 100; % required consecutive passes
 
     if isempty(state)
         state.lambda_prev = [];

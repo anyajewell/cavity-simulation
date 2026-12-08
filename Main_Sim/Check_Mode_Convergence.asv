@@ -1,9 +1,17 @@
 function [converged, state] = Check_Mode_Convergence(E_prev, E_curr, loss_prev, loss_curr, state, toggles, sim)
     
-    eps_rho = 1e-4;    % overlap tolerance
+    eps_rho = 1e-4; % overlap tolerance
     eps_lambda = 1e-4; % eigenvalue tolerance
-    eps_loss = 1e-5;   % loss tolerance
-    N_consec = 5;      % slightly stricter: require more consecutive passes
+    eps_loss = 1e-5; % loss tolerance
+    N_consec = 3; % required consecutive passes
+
+    % Estimate complex round-trip eigenvalue
+    gamma = sum(conj(E_before).*E_after, 'all') / ...
+    sum(abs(E_before).^2, 'all');
+
+    % Calculate eigenmode residual
+    residual = norm(E_after(:) - gamma*E_before(:)) / ...
+               norm(E_before(:));
 
     if isempty(state)
         state.lambda_prev = [];
@@ -33,12 +41,12 @@ function [converged, state] = Check_Mode_Convergence(E_prev, E_curr, loss_prev, 
     state.lambda_prev = lambda;
     
     % Test for loss stability
-    loss_ok = abs(loss_curr - loss_prev) < eps_loss;
+    loss_ok = abs(loss_curr - loss_prev) ...
+        / max(abs(loss_prev), eps) < eps_loss;
 
-    % Single-lobed / centered / radially-clean shape test
-    mode_ok = Check_Single_Lobed_Mode(E_curr, sim.X, sim.Y);
 
     if strcmp(toggles.convergence_def, 'TEM00') % has to be lowest order mode
+        mode_ok = Check_Single_Lobed_Mode(E_curr, sim.X, sim.Y); % single-lobed / centered / radially-clean shape test
         if overlap_ok && lambda_ok && loss_ok && mode_ok
             state.counter = state.counter + 1;
         else
@@ -134,7 +142,7 @@ function is_single_lobed = Check_Single_Lobed_Mode(E, X, Y)
 
         ring_metric = upward_content / total_variation;
 
-        radial_ok = ring_metric < 0.05;  % ca more than fall
+        radial_ok = ring_metric < 0.05;  % profile can't rise much more than it falls
     end
 
     % Final heuristic
