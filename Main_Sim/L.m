@@ -35,6 +35,7 @@ function [laser, outputs, sim, gain_medium] = L(consts, sim, laser, frame, mirro
         outputs.R2(end+1) = RP_after / RP_before; % reflected over incident power
         outputs.loss2(end+1) =  1 - RP_after / RP_before;
         outputs.Imax(end+1) = max(I_after,[],'all');
+        outputs.Gau_LHS = laser.Gau;
     end
 
     [sim] = Turn_Around(sim);
