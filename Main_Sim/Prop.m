@@ -47,4 +47,3 @@ function [laser, outputs] = Prop(consts, sim, laser, frame, outputs, toggles, dz
     end
 
 end
-
