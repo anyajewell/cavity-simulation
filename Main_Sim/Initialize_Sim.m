@@ -2,9 +2,9 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     
     % Settings/Toggles
     track_centers = true;
-    gain_switch = true; % gain medium present or not
+    gain_switch = false; % gain medium present or not
     outputs_switch = true;
-    video_switch = true;
+    video_switch = false;
     videoplot_frequency = 'every mirror'; % 'every step', 'every mirror', or 'never/none'
     finish_line = 'RTs'; % 'convergence' or 'RTs'
     absorbing_mask = true;
@@ -45,7 +45,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     %D1 = 1;
     %L = (D1/2)^2 / (N_F*Ld); % calculate cavity length from Fresnel number
     Z0 = -L/2; % starting location, arbitrary, anywhere within the cavity [m]
-    Nz = 10000; % number of steps in one pass across the cavity (1/2 a round trip)
+    Nz = 100; % number of steps in one pass across the cavity (1/2 a round trip)
     dz = L/Nz; % step size, sign determines initial direction [m]
     tau = 2*L/c; % round-trip time, [s]
     t0 = 0; t(1) = t0;
@@ -109,13 +109,17 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     Gau = Gau_ini;
     centerx(1) = trapz(trapz(X.*abs(Gau).^2))/trapz(trapz(abs(Gau).^2));
     centery(1) = trapz(trapz(Y.*abs(Gau).^2))/trapz(trapz(abs(Gau).^2)); 
-    loss1 = []; loss2 = []; R1 = []; R2 = []; gain = []; Imax = []; zs = []; loss_frac = []; gain_function = zeros(512,512,Nz);
+    loss1 = []; loss2 = []; R1 = []; R2 = []; gain = []; Imax = []; zs = []; loss_frac = [];
     laser.Gau_ini = Gau_ini; laser.Gau = Gau; laser.P_ref = P_ref;
     if toggles.outputs_switch == true
-        outputs.centerx = centerx; outputs.centery = centery; outputs.loss_frac = loss_frac; outputs.gain_function = gain_function;
+        outputs.centerx = centerx; outputs.centery = centery; outputs.loss_frac = loss_frac; 
         outputs.loss1 = loss1; outputs.loss2 = loss2; outputs.R1 = R1; outputs.R2 = R2; outputs.gain = gain; outputs.Imax = Imax; outputs.zs = zs;
     end
      
+    % gain_function = zeros(512,512,Nz);
+    % outputs.gain_function = gain_function;
+
+
     % Mirror masks: reflecting lens phase screens and clipping masks
     rmask1 = exp(-1i*k0*(X.^2+Y.^2)/(Rc1)); % reflection mask mirror 1 (RHS), negative sign because propagation uses positive sign convention
     rmask2 = exp(-1i*k0*(X.^2+Y.^2)/(Rc2)); % reflection mask mirror 2 (LHS), negative sign because propagation uses positive sign convention
