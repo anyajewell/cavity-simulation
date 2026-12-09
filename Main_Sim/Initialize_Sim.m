@@ -1,12 +1,12 @@
-function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = Initialize_Sim(N_F, Omega)
+function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = Initialize_Sim(N_F, Omega, Gau_ini)
     
     % Settings/Toggles
     track_centers = true;
     gain_switch = true; % gain medium present or not
     outputs_switch = true;
     video_switch = true;
-    videoplot_frequency = 'every mirror'; % 'every step', 'every mirror', or 'never/none'
-    finish_line = 'RTs'; % 'convergence' or 'RTs'
+    videoplot_frequency = 'never'; % 'every step', 'every mirror', or 'never/none'
+    finish_line = 'convergence'; % 'convergence' or 'RTs'
     absorbing_mask = true;
     resize_grid = false;
     convergence_def = 'general'; % 'TEM00' or 'general'
@@ -23,8 +23,14 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     consts.c = c; consts.eps0 = eps0;
     
     % Grid
-    Lx = 4; % Length of square transverse domain (one side), [m]
-    N = 512; % sampling number
+    if Omega < 0.08
+        Lx = 4; % Length of square transverse domain (one side), [m]
+        N = 512; % sampling number
+    else
+        Lx = 8;
+        N = 1024;
+    end
+
     dx = Lx/N; % step size 
     sim.Lx = Lx; sim.N = N; sim.dx = dx;
     
@@ -93,7 +99,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     if strcmp(initial_profile, 'general') % initialize general gaussian beam
         Gau_ini = (1/(w0*pi*0.5))*exp(-(X.^2+Y.^2)./(w0^2));
     else
-        Gau_ini = load("C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Fresnel_Omega_Study\Fresnel_Sweep_Omega=0.002\NF_1p0\workspace.mat").outputs.Gau_LHS;
+        Gau_ini = Gau_ini;
     end
 
     P_ref = []; % to store reference power for round-trip loss calculation at RHS
