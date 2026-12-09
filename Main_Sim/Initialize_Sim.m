@@ -23,8 +23,13 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     consts.c = c; consts.eps0 = eps0;
     
     % Grid
-    Lx = 4; % Length of square transverse domain (one side), [m]
-    N = 512; % sampling number
+    if Omega > 0.03 % larger rotation rates require larger domain to maintain good agreement with analytic solution
+        Lx = 8; % Length of square transverse domain (one side), [m]
+        N = 1024; % sampling number
+    else % fine to use smaller grid
+        Lx = 4; % Length of square transverse domain (one side), [m]
+        N = 512; % sampling number
+    end
     dx = Lx/N; % step size 
     sim.Lx = Lx; sim.N = N; sim.dx = dx;
     
