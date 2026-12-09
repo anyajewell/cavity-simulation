@@ -6,7 +6,7 @@ NF_list = 0.1:0.1:1.0;
 Omega_list = 0.1;
 total_cases = numel(NF_list) * numel(Omega_list);
 
-base_folder = 'C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data';
+base_folder = 'C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Fresnel_Omega_Study\64_m^2_domain';
 
 for a = 1:length(Omega_list)
 
