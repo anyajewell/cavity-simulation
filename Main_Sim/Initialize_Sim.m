@@ -23,7 +23,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     consts.c = c; consts.eps0 = eps0;
     
     % Grid
-    if Omega > 0.03 % larger rotation rates require larger domain to maintain good agreement with analytic solution
+    if Omega > 0.02 % larger rotation rates require larger domain to maintain good agreement with analytic solution
         Lx = 8; % Length of square transverse domain (one side), [m]
         N = 1024; % sampling number
     else % fine to use smaller grid
@@ -45,7 +45,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     %D1 = 1;
     %L = (D1/2)^2 / (N_F*Ld); % calculate cavity length from Fresnel number
     Z0 = -L/2; % starting location, arbitrary, anywhere within the cavity [m]
-    Nz = 1000; % number of steps in one pass across the cavity (1/2 a round trip)
+    Nz = 10; % number of steps in one pass across the cavity (1/2 a round trip)
     dz = L/Nz; % step size, sign determines initial direction [m]
     tau = 2*L/c; % round-trip time, [s]
     t0 = 0; t(1) = t0;
@@ -58,8 +58,8 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     sim.RTs = RTs;
     
     % Mirrors
-    D1 = 2*sqrt(N_F*L*Ld); % calculate mirror diameters from Fresnel number
-    %D1 = .8; % large size to reduce clipping, [m]
+    %D1 = 2*sqrt(N_F*L*Ld); % calculate mirror diameters from Fresnel number
+    D1 = 1000; % large size to reduce clipping, [m]
     D2 = D1; % diameter of mirror 2, [m]
     Rc1 = L; % radius of curvature for mirror 1, [m]
     Rc2 = Rc1; % radius of curvature for mirror 2, [m]

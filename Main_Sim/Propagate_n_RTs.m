@@ -11,7 +11,7 @@ function [laser, outputs, gain_medium] = Propagate_n_RTs(consts, sim, laser, fra
         if sim.dz > 0 % laser traveling L --> R
             [laser, outputs, sim, gain_medium] = R(consts, sim, laser, frame, mirror, outputs, toggles, gain_medium); % traveling right first
             Gau_RHS = laser.Gau; % profile at mirror 1
-            outputs.gain_function(:, :, a) = gain_medium.g; % what the gain function is looking like on this pass
+            %outputs.gain_function(:, :, a) = gain_medium.g; % what the gain function is looking like on this pass
             if a == 1 && toggles.resize_grid == true
                 [sim, laser, mirror, gain_medium] = Decrease_To_Grid0_Centroid(sim, laser, mirror, outputs, toggles);
             end
@@ -35,7 +35,7 @@ function [laser, outputs, gain_medium] = Propagate_n_RTs(consts, sim, laser, fra
             end
             [laser, outputs, sim, gain_medium] = R(consts, sim, laser, frame, mirror, outputs, toggles, gain_medium); % traveling right
             Gau_RHS = laser.Gau; % profile at mirror 1
-            outputs.gain_function(:, :, a) = gain_medium.g; % what the gain function is looking like on this pass
+            %outputs.gain_function(:, :, a) = gain_medium.g; % what the gain function is looking like on this pass
             if toggles.outputs_switch == true && toggles.video_switch == true && strcmp(toggles.videoplot_frequency, 'every mirror')
                 outputs = Write_Video_Frame(sim, laser, toggles, outputs);
             end
