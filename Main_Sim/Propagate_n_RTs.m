@@ -78,9 +78,4 @@ function [laser, outputs, gain_medium] = Propagate_n_RTs(consts, sim, laser, fra
 
     end
 
-    if toggles.track_centers == true && toggles.outputs_switch == true % fix counting
-        outputs.centerx(end) = [];
-        outputs.centery(end) = [];
-    end
-
 end
