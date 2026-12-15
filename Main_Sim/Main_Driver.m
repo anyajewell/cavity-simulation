@@ -14,7 +14,7 @@ path = "C:\Users\Anya Jewell\Documents\GitHub\cavity-simulation\Cavity_Modes"; f
 
 %% Propagation by # of RTs
 
-[consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = Initialize_Sim(1, 0); % initialize
+[consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = Initialize_Sim(1, 0.001); % initialize
 %%
 if laser.pos ~= mirror(1).loc && laser.pos ~= mirror(2).loc % wavefront is starting within the cavity
     if sim.dz > 0 % wavefront moving right
@@ -67,9 +67,15 @@ end
 %% Post-Processing
 
 % Analytic solution
-x_rot = -frame.Omega/consts.c * (outputs.zs.^2 + 0.5*sim.L*outputs.zs);
+%x_rot = frame.Omega/consts.c * (outputs.zs.^2 - 0.5*sim.L*outputs.zs); %
+%left-going beam
+x_rot = -frame.Omega/consts.c * (outputs.zs.^2 + 0.5*sim.L*outputs.zs); % right-going beam
 x_acc = (frame.v0/consts.c)*(outputs.zs - sim.Z0) + (frame.accel/(2*consts.c^2))*(outputs.zs - sim.Z0).^2;
 x_ana = x_rot + x_acc; % analytic solution from ray optics
+
+%x_phase = 0.5*frame.Omega/consts.c * (outputs.zs - sim.L/2).^2;
+%x_translation = -0.5*frame.Omega/consts.c * (outputs.zs.^2 - sim.L^2/4);
+
 Plot_Results_vs_Analytic(outputs.centerx, x_ana, outputs.zs)
 
 %%

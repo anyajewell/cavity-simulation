@@ -3,7 +3,7 @@ clc;
 close all;
 
 % Base directory
-base_folder = 'C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Fresnel_Omega_Study';
+base_folder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data_Revision\SciTech_Data_Fresnel_Omega_Study_Revision";
 
 % Sweep parameters
 NF_list = 0.1:0.1:1.0;
