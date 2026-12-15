@@ -2,7 +2,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     
     % Settings/Toggles
     track_centers = true;
-    gain_switch = false; % gain medium present or not
+    gain_switch = true; % gain medium present or not
     outputs_switch = true;
     video_switch = false;
     videoplot_frequency = 'every mirror'; % 'every step', 'every mirror', or 'never/none'
@@ -58,8 +58,8 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     sim.RTs = RTs;
     
     % Mirrors
-    %D1 = 2*sqrt(N_F*L*Ld); % calculate mirror diameters from Fresnel number
-    D1 = 1000; % large size to reduce clipping, [m]
+    D1 = 2*sqrt(N_F*L*Ld); % calculate mirror diameters from Fresnel number
+    %D1 = 1000; % large size to reduce clipping, [m]
     D2 = D1; % diameter of mirror 2, [m]
     Rc1 = L; % radius of curvature for mirror 1, [m]
     Rc2 = Rc1; % radius of curvature for mirror 2, [m]

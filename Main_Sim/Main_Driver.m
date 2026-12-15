@@ -29,7 +29,7 @@ end
 
 %%
 % Export circulating power and round-trip loss after the run.
-saveFolder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Launch_Angle\Omega=0.02\LaunchAngle=OmegaL_c";
+saveFolder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Revision\Gain_Study";
 outputs.saveFolder = saveFolder;
 
 Save_Workspace(consts, sim, laser, frame, mirror, outputs, gain_medium, toggles)

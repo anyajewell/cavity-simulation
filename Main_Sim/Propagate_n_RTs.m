@@ -2,7 +2,7 @@ function [laser, outputs, gain_medium] = Propagate_n_RTs(consts, sim, laser, fra
 
     state = []; % initialize for convergence checks
 
-    for a = 1:sim.RTs
+    for a = 5001:sim.RTs
 
         laser.Gau_a = laser.Gau; % beam profile at the start of this round trip (RT)
 
