@@ -2,7 +2,8 @@ function [saveFolder, v] = Set_Up_Video(videoname)
 
     % Prepare video writer
     todayStr = datestr(now, 'yyyy-mm-dd');
-    saveFolder = fullfile('C:\Users\jewellan\Documents\MATLAB\ORACLE\Results', todayStr);
+    saveFolder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data_Revision\DEBUGGING";
+    %saveFolder = fullfile('C:\Users\jewellan\Documents\MATLAB\ORACLE\Results', todayStr);
     
     if ~exist(saveFolder, 'dir')
         mkdir(saveFolder);

@@ -3,11 +3,11 @@ clc;
 close all;
 
 % Base directory
-base_folder = 'C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Fresnel_Omega_Study';
+base_folder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data_Revision\SciTech_Data_Fresnel_Omega_Study_Revision";
 
 % Sweep parameters
-NF_list = 1;
-Omega_list = 0;
+NF_list = 0.1:0.1:1.0;
+Omega_list = 0.001:0.001:0.01;
 
 total_cases = numel(NF_list)*numel(Omega_list);
 
@@ -16,8 +16,7 @@ for a = 1:length(Omega_list)
     Omega = Omega_list(a);
 
     % Omega folder
-    root_folder = fullfile(base_folder, ...
-        sprintf('Fresnel_Sweep_Omega=%.3f', Omega));
+    omega_folder = sprintf('Omega=%.3f', Omega);
 
     for i = 1:length(NF_list)
 
@@ -28,7 +27,7 @@ for a = 1:length(Omega_list)
         folder_name = sprintf('NF_%0.1f', N_F);
         folder_name = strrep(folder_name, '.', 'p');
 
-        case_folder = fullfile(root_folder, folder_name);
+        case_folder = fullfile(base_folder, folder_name, omega_folder);
         workspace_file = fullfile(case_folder, 'workspace.mat');
 
         fprintf('\n====================================\n');

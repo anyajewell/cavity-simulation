@@ -2,11 +2,11 @@ clear;
 clc;
 close all;
 
-NF_list = 0.3:0.1:1.0;
-Omega_list = 0.001;
+NF_list = 0.1:0.1:1.0;
+Omega_list = 0.09;
 total_cases = numel(NF_list) * numel(Omega_list);
 
-base_folder = 'C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Fresnel_Omega_Study\64_m^2_domain';
+base_folder = 'C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data_Revision';
 
 for a = 1:length(Omega_list)
 
