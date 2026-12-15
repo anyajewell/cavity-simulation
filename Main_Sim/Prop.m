@@ -8,7 +8,7 @@ function [laser, outputs] = Prop(consts, sim, laser, frame, outputs, toggles, dz
     dTheta = dv/consts.c; % tilt due to transverse acceleration
 
     % Propagation using angular spectrum method (Schmidt et al.)
-    [~, laser.Gau] = ang_spec_prop(laser.Gau,laser.Ld,sim.dx,sim.dx,abs(dz_step));
+    [~, laser.Gau] = ang_spec_prop(laser.Gau,laser.Ld,sim.dx,sim.dx,abs(0.5*dz_step)); % take half-step
     
     % New X-position after trajectory along characteristic curve
     rot_shift = 0.5*frame.Omega/consts.c * (z2.^2-z1.^2);
@@ -27,6 +27,9 @@ function [laser, outputs] = Prop(consts, sim, laser, frame, outputs, toggles, dz
     % Implementation of shift interpolation
     %laser.Gau = interp1(xnew, laser.Gau.', sim.x, 'linear', 0).';
     laser.Gau = interp2(Xnew,sim.Y,laser.Gau,sim.X,sim.Y,'spline'); % interpolate onto the new grid
+
+    % Propagation using angular spectrum method (Schmidt et al.)
+    [~, laser.Gau] = ang_spec_prop(laser.Gau,laser.Ld,sim.dx,sim.dx,abs(0.5*dz_step)); % take half-step
 
     if toggles.absorbing_mask == true
         laser.Gau = laser.Gau.*sim.mask_abs;

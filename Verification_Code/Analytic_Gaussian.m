@@ -9,7 +9,12 @@ function gauss_debug = Analytic_Gaussian(sim, laser, mirror)
     % Free-space propagation: q_out = q_in + L
     % Mirror reflection: 1/q_out = 1/q_in - 2/Rm or q_out = q_in / (1 - 2*q_in/Rm)
 
-    E0 = 1;
+    P_seed = 1; % Seed power [W]
+    c = 3e8;
+    eps0 = 1/(36*pi)*1e-9;
+
+    E0 = sqrt(4*P_seed/(pi*laser.w0^2*c*eps0));
+    
     q0 = 1i*pi*laser.w0^2/laser.Ld; % initial q-parameter
     k = 2*pi/laser.Ld;
     r2 = sim.X.^2 + sim.Y.^2;

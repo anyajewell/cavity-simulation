@@ -1,0 +1,1 @@
+This folder contains the new data run with the split-step method + stricter convergence criteria + adjustable transverse domain size based on the rotation rate (larger domain for cases with Omega > 0.02 rad/s).
