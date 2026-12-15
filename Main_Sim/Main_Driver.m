@@ -14,7 +14,7 @@ path = "C:\Users\Anya Jewell\Documents\GitHub\cavity-simulation\Cavity_Modes"; f
 
 %% Propagation by # of RTs
 
-[consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = Initialize_Sim(1, 0.001); % initialize
+[consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = Initialize_Sim(0.5, 0.01); % initialize
 %%
 if laser.pos ~= mirror(1).loc && laser.pos ~= mirror(2).loc % wavefront is starting within the cavity
     if sim.dz > 0 % wavefront moving right
@@ -29,7 +29,7 @@ end
 
 %%
 % Export circulating power and round-trip loss after the run.
-saveFolder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data\Revision\Gain_Study";
+saveFolder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data_Revision\Examples_Of_Beam_Settling";
 outputs.saveFolder = saveFolder;
 
 Save_Workspace(consts, sim, laser, frame, mirror, outputs, gain_medium, toggles)

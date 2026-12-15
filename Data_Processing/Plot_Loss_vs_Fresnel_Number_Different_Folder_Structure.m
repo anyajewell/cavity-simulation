@@ -7,7 +7,7 @@ base_folder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciT
 
 % Sweep parameters
 NF_list = 0.1:0.1:1.0;
-Omega_list = 0:0.001:0.008;
+Omega_list = 0:0.001:0.01;
 Omega_list2 = 0.02:0.01:0.1;
 
 Omega_list = [Omega_list];
