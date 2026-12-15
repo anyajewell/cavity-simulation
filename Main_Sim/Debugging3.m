@@ -6,7 +6,7 @@ close all;
 
 base_folder = "C:\Users\jewellan\Documents\GitHub\cavity-simulation\Results\SciTech_Data_Revision\DEBUGGING\NF_0p5";
 
-%% Load stationary and rotating cases
+% Load stationary and rotating cases
 
 data0 = load(fullfile(base_folder, 'Omega=0.000', 'workspace.mat'), ...
     'outputs', 'sim', 'laser', 'frame', 'mirror', 'consts');
@@ -14,7 +14,7 @@ data0 = load(fullfile(base_folder, 'Omega=0.000', 'workspace.mat'), ...
 data1 = load(fullfile(base_folder, 'Omega=0.005', 'workspace.mat'), ...
     'outputs', 'sim', 'laser', 'frame', 'mirror', 'consts');
 
-%% Simulation parameters
+% Simulation parameters
 
 sim = data0.sim;
 
