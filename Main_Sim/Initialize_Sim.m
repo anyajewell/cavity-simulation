@@ -2,11 +2,11 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     
     % Settings/Toggles
     track_centers = true;
-    gain_switch = false; % gain medium present or not
+    gain_switch = true; % gain medium present or not
     outputs_switch = true;
     video_switch = false;
     videoplot_frequency = 'every mirror'; % 'every step', 'every mirror', or 'never/none'
-    finish_line = 'convergence'; % 'convergence' or 'RTs'
+    finish_line = 'RTs'; % 'convergence' or 'RTs'
     absorbing_mask = true;
     resize_grid = false;
     convergence_def = 'general'; % 'TEM00' or 'general'
@@ -23,7 +23,7 @@ function [consts, sim, laser, frame, mirror, outputs, toggles, gain_medium] = In
     consts.c = c; consts.eps0 = eps0;
     
     % Grid
-    if Omega > 0.02 % larger rotation rates require larger domain to maintain good agreement with analytic solution
+    if Omega > 0.008 % larger rotation rates require larger domain to maintain good agreement with analytic solution
         Lx = 8; % Length of square transverse domain (one side), [m]
         N = 1024; % sampling number
     else % fine to use smaller grid
